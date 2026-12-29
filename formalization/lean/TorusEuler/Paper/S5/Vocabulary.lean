@@ -99,7 +99,6 @@ structure Parent (T : ℝ) (U : Velocity) (X : ℝ → Velocity) (pU : Pressure)
   flow : IsLabelFlowOn U X (Icc 0 T)
   velocity_smooth : ContDiffOn ℝ ∞ (Function.uncurry U) (Icc 0 T ×ˢ (univ : Set Vec3))
   velocity_periodic : ∀ t ∈ Icc 0 T, SpatiallyPeriodic (U t)
-  velocity_odd : ∀ t ∈ Icc 0 T, Function.Odd (U t)
   divergence_free : ∀ t ∈ Icc 0 T, ∀ x, divergence (U t) x = 0
   velocity_band : ∃ v : ℝ → C(UnitAddTorus (Fin 3), Vec3), ∀ t ∈ Icc 0 T,
     (∀ x, v t (toUnitTorus x) = U t x) ∧ RealTorusFourierBand (2 * D) (v t)
@@ -111,7 +110,6 @@ structure Parent (T : ℝ) (U : Velocity) (X : ℝ → Velocity) (pU : Pressure)
   inverse_deformation_le : ∀ t ∈ Icc 0 T, ∀ a, ‖fderiv ℝ (X t 0) (X 0 t a)‖ ≤ D
   pressure_smooth : ContDiffOn ℝ ∞ (Function.uncurry pU) (Icc 0 T ×ˢ (univ : Set Vec3))
   pressure_periodic : ∀ t ∈ Icc 0 T, SpatiallyPeriodic (pU t)
-  residual_odd : ∀ t ∈ Icc 0 T, Function.Odd (momentumResidual (Icc 0 T) U pU t)
   /-- `R_U` is supported on frequencies at most `4𝖣`, and (5.6). -/
   residual_band : ∃ r : ℝ → C(UnitAddTorus (Fin 3), Vec3), ∀ t ∈ Icc 0 T,
     (∀ x, r t (toUnitTorus x) = momentumResidual (Icc 0 T) U pU t x) ∧
@@ -120,6 +118,12 @@ structure Parent (T : ℝ) (U : Velocity) (X : ℝ → Velocity) (pU : Pressure)
   coercive : ∀ t ∈ Icc 0 T, ∀ x v : Vec3,
     ⟪(fderiv ℝ (gradient (pU t)) x - fderiv ℝ (momentumResidual (Icc 0 T) U pU t) x) v, v⟫_ℝ ≤
       ‖v‖ ^ 2
+
+/-- The odd symmetry that the text assumes of every parent. It is kept apart from `Parent`: no
+estimate of Section 5 uses it, and without it the packet is centred at the particle `X(t,0)`. -/
+structure OddParent (T : ℝ) (U : Velocity) (pU : Pressure) : Prop where
+  velocity_odd : ∀ t ∈ Icc 0 T, Function.Odd (U t)
+  residual_odd : ∀ t ∈ Icc 0 T, Function.Odd (momentumResidual (Icc 0 T) U pU t)
 
 /-- The transported wave vector `κ(t,a) = (D_aX(t,a))^{-T} k_*` of §3.1. -/
 def waveVector (X : ℝ → Velocity) (k : Vec3) (t : ℝ) (a : Vec3) : Vec3 :=

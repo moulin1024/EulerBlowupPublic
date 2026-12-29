@@ -30,6 +30,7 @@ def OddExpansions : Prop :=
       ∀ (R S : HierarchyTwistedProfile T k Vec3)
         (u : HierarchyProfiles (HierarchyTwistedProfile T k Vec3) (HierarchyTwistedProfile T k ℝ)),
         S5.IsExpansion d pU χ (S5.radius D a) (S5.width lam) amp P R S u →
+        S5.OddParent T U pU →
         ∀ t ∈ Icc 0 T, Function.Odd (graphRead (fun r => X r 0) (S5.expansion u P) t)
 
 set_option maxHeartbeats 1600000 in
@@ -198,12 +199,13 @@ theorem lemma_5_8_of_odd (h5_3 : Statement.lemma_5_3) (h5_4 : Statement.proposit
         _ = BA * γ t := by ring)
   -- assembly of the conclusions
   have hsm := approx_smooth (pU := pU) hT hP W (S5.expansionPressure u P)
-  refine ⟨⟨hsm.1.1, fun t ht => ⟨hsm.1.2 t ht, fun x => ?_, fun x => approx_divergence hT d hP W hdiv ht x⟩⟩,
+  refine ⟨⟨hsm.1.1, fun t ht => ⟨hsm.1.2 t ht, fun hsym x => ?_, fun x => approx_divergence hT d hP W hdiv ht x⟩⟩,
     hsm.2, fun t ht x => approx_residual hT d hP W R _ (S5.expansionPressure u P) hmom hu.residual ht x,
     fun t ht x => ?_, fun m t ht => ?_, fun m t ht => ?_, fun t ht => ?_⟩
   · -- oddness of `V = U + W^♮`
     change U t (-x) + graphRead Y W t (-x) = -(U t x + graphRead Y W t x)
-    rw [hP.velocity_odd t ht x, hod a ha1 hT d χ hP hL hO amp hamp P hP2 R S u hu t ht x, neg_add]
+    rw [hsym.velocity_odd t ht x,
+      hod a ha1 hT d χ hP hL hO amp hamp P hP2 R S u hu hsym t ht x, neg_add]
   · -- (5.47)
     refine (graph_norm_le_wNorm hT hL.start_nonneg hL.start_lt.le hγc hγpos hγ1 ℓ h Y hoscVan ht x).trans ?_
     refine ((h537 0).1).trans ?_

@@ -425,7 +425,6 @@ theorem nonempty_truncatedChildStage
     (hRV : ContDiffOn ℝ ∞ (Function.uncurry RV) (Icc 0 T ×ˢ (univ : Set Vec3)))
     (hVper : ∀ t ∈ Icc 0 T, SpatiallyPeriodic (V t))
     (hRVper : ∀ t ∈ Icc 0 T, SpatiallyPeriodic (RV t))
-    (hVodd : ∀ t ∈ Icc 0 T, Function.Odd (V t))
     (hVdiv : ∀ t ∈ Icc 0 T, ∀ x, divergence (V t) x = 0)
     (hMom : ∀ t ∈ Icc 0 T, ∀ x, derivWithin (fun r => V r x) (Icc 0 T) t +
       fderiv ℝ (V t) x (V t x) + gradient (approximatePressure t).lift x = RV t x) :
@@ -457,7 +456,7 @@ theorem nonempty_truncatedChildStage
     approximateResidual_rep := hgRV
     cutoff := fun _ _ => rfl
     smooth_velocity := hs
-    odd_velocity := fun t ht => odd_lift_of_cutParity hpar (gV t) (by rw [hrep t ht]; exact hVodd t ht)
+    odd_velocity := fun hVodd t ht => odd_lift_of_cutParity hpar (gV t) (by rw [hrep t ht]; exact hVodd t ht)
     divergence_free := fun t ht => hdivc (gV t)
       (by rw [hrep t ht]; exact contDiff_slice_of_contDiffOn_Icc hV ht)
       (by rw [hrep t ht]; exact hVdiv t ht)

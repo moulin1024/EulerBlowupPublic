@@ -136,7 +136,8 @@ theorem Proof.theorem_7_1_of (h1_3 : Statement.lemma_1_3) (h2_2 : Statement.lemm
       (fun q => (le_abs_self _).trans (le_max_right _ _)) hCt0 (fun q => le_rfl) hCj0 hCc
   have hParent : ∀ {m : ℕ} {act T : ℝ} (s : InductiveEulerStage P m act), 0 < T →
       T ≤ P.slab m act → T ≤ 1 →
-      S5.Parent T s.velocity s.flow s.pressure (P.frequency m ^ 9) (P.frequency (m + 1)) :=
+      S5.Parent T s.velocity s.flow s.pressure (P.frequency m ^ 9) (P.frequency (m + 1)) ∧
+        S5.OddParent T s.velocity s.pressure :=
     fun s h1 h2 h3 => hParentAll P hF5 s h1 h2 h3
   have hConst : 18 * Real.exp 3 ≤ P.strengthConstant := le_of_eq hPstr.symm
   -- every step

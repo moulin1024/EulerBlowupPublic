@@ -778,7 +778,8 @@ theorem exists_inductiveEulerChild_of_physicalCutoff
     (hLarge : max 2 ((2 * C) ^ (2 : ℕ)) ≤ nextFrequency)
     (hV : ∀ t ∈ Icc 0 Tchild, SpatialHolderHalf depth (V t))
     (hSplit : ∀ t ∈ Icc 0 Tchild, V t = parent.velocity t + oscillation t + mean t)
-    (hFlow : ChildFlow.DeformationOn s.velocity Y Tchild (Cstep * childFrequency ^ (1 / 4 : ℝ))) :
+    (hFlow : ChildFlow.DeformationOn s.velocity Y Tchild (Cstep * childFrequency ^ (1 / 4 : ℝ)))
+    (hVodd : ∀ t ∈ Icc 0 Tchild, Function.Odd (V t)) :
     ∃ child : InductiveEulerStage P (n + 1) activation,
       child.velocity = s.velocity ∧ child.pressure = s.pressure ∧
       (∀ t ∈ Icc 0 Tchild, ∀ x, ‖oscillation t x‖ ≤ childFrequency⁻¹) ∧
@@ -810,10 +811,10 @@ theorem exists_inductiveEulerChild_of_physicalCutoff
   have hInFlow : ChildFlow.DeformationOn s.velocity Y Tchild childFrequency := by rwa [hChildEq]
   have hInR (t : ℝ) (ht : t ∈ Icc 0 Tchild) (x : Vec3) :
       ‖s.residual t x‖ ≤ nextFrequency ^ (-3 : ℝ) := by rw [hNextEq]; exact hR t ht x
-  let child := InductiveEulerStage.ofTruncatedChildStage s rfl hRadius hInU hInFlow hInR hPress
-  have hVel : child.velocity = s.velocity := InductiveEulerStage.ofTruncatedChildStage_velocity _ _ _ _ _ _ _
+  let child := InductiveEulerStage.ofTruncatedChildStage s rfl hRadius hInU hInFlow hInR hPress hVodd
+  have hVel : child.velocity = s.velocity := InductiveEulerStage.ofTruncatedChildStage_velocity _ _ _ _ _ _ _ _
   have hPressEq : child.pressure = s.pressure :=
-    InductiveEulerStage.ofTruncatedChildStage_pressure _ _ _ _ _ _ _
+    InductiveEulerStage.ofTruncatedChildStage_pressure _ _ _ _ _ _ _ _
   have hOsc := (induction_child_oscillation_and_deformation_budget hFreq
     (by simpa only [hChildEq] using hCstep)).1
   refine ⟨child, hVel, hPressEq, fun t ht x => ?_, ?_⟩
@@ -854,7 +855,8 @@ theorem exists_inductiveEulerChild_of_profileJets
     (hWdiv : ∀ t ∈ Icc 0 Tchild, ∀ x r,
       divergence (fun y => W t (parent.flow t 0 y) r) (parent.flow 0 t x) +
       ⟪(fderiv ℝ (parent.flow t 0) (parent.flow 0 t x)).adjoint k, deriv (W t x) r⟫_ℝ = 0)
-    (hJets : s.PulledBackProfileJetBounds parent.flow W childFrequency ell h B D p) :
+    (hJets : s.PulledBackProfileJetBounds parent.flow W childFrequency ell h B D p)
+    (hVodd : ∀ t ∈ Icc 0 Tchild, Function.Odd (V t)) :
     ∃ child : InductiveEulerStage P (n + 1) activation,
       child.velocity = s.velocity ∧ child.pressure = s.pressure ∧
       (∀ t ∈ Icc 0 Tchild, ∀ x, ‖oscillation t x‖ ≤ childFrequency⁻¹) ∧
@@ -906,7 +908,7 @@ theorem exists_inductiveEulerChild_of_profileJets
     ((one_le_two.trans hμ).trans hDom) hFreq hell hB hellSize hh hk hb hΓ hSmall
     hW hWp hWskew hWdiv hJets
   exact exists_inductiveEulerChild_of_physicalCutoff parent s approximatePressure hCutoff hApprox
-    hInitial hSlab hC hK hKμ hMeanμ hCstep hLarge hVholder hSplit hY
+    hInitial hSlab hC hK hKμ hMeanμ hCstep hLarge hVholder hSplit hY hVodd
 
 open HierarchyTwistedProfile
 
@@ -948,6 +950,7 @@ theorem exists_inductiveEulerChild_of_actualHierarchy
     properties.velocity_smooth properties.divergence_free hSplit hGraph hDom hell hB
     hellSize hh hk hb hΓ b.profileVelocity_smooth (fun t _ => b.profileVelocity_periodic t)
     (fun t _ => b.profileVelocity_skew t) properties.profile_divergence hJets
+    (fun t ht => (properties.reflection t ht).1)
 
 end Scheduled
 

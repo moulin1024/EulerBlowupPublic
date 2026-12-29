@@ -98,13 +98,11 @@ theorem inverseFlow_lattice (hT : 0 < T) (hP : S5.Parent T U X pU D lam) {t : �
   obtain ⟨K, hK⟩ := Bridge.Parent.exists_lipschitz hT hP
   exact hP.flow.add_latticeVector hK hP.velocity_periodic ht ⟨le_rfl, hT.le⟩ n x
 
-/-- The inverse label flow fixes the origin. -/
-theorem inverseFlow_origin (hT : 0 < T) (hP : S5.Parent T U X pU D lam) {t : ℝ}
-    (ht : t ∈ Icc 0 T) : X t 0 0 = 0 := by
+/-- The inverse label flow carries the central particle `X(t,0)` to the label `0`. -/
+theorem inverseFlow_center (hT : 0 < T) (hP : S5.Parent T U X pU D lam) {t : ℝ}
+    (ht : t ∈ Icc 0 T) : X t 0 (X 0 t 0) = 0 := by
   obtain ⟨K, hK⟩ := Bridge.Parent.exists_lipschitz hT hP
-  have h := (hP.flow.inverse hK ⟨le_rfl, hT.le⟩ ht).1 (0 : Vec3)
-  rw [Bridge.Parent.flow_origin hT hP ht] at h
-  exact h
+  exact (hP.flow.inverse hK ⟨le_rfl, hT.le⟩ ht).1 (0 : Vec3)
 
 /-- The Eulerian readout `f^♮(t) = graphRead (X(t → 0)) f t` of a twisted profile is smooth on
 `ℝ³` at each time of the slab. -/
@@ -144,15 +142,15 @@ theorem leading_graph_hasFDerivAt_origin (hT : 0 < T) (hP : S5.Parent T U X pU D
       V1.val.val.val (t, a, s) = χ.value t • S5.leading ℓ h amp t a s)
     {t : ℝ} (ht : t ∈ Icc t₀ T) :
     HasFDerivAt (graphRead (fun t => X t 0) V1 t)
-      (χ.value t • rankOne ℝ (center t) (S5.waveVector X k t 0)) 0 := by
+      (χ.value t • rankOne ℝ (center t) (S5.waveVector X k t 0)) (X 0 t 0) := by
   have htI : t ∈ Icc 0 T := hst ht
   let Y : Vec3 → Vec3 := X t 0
   have hYs : ContDiff ℝ ∞ Y := contDiff_slice (inverseFlow_smooth hT hP) htI
-  have hY0 : Y 0 = 0 := inverseFlow_origin hT hP htI
-  have hYd : HasFDerivAt Y (fderiv ℝ Y 0) 0 :=
-    ((hYs.differentiable (by simp)) 0).hasFDerivAt
-  have hκ : (fderiv ℝ Y 0).adjoint k = S5.waveVector X k t 0 := by
-    simp only [S5.waveVector, labelWaveVector, Bridge.Parent.flow_origin hT hP htI, Y]
+  let c : Vec3 := X 0 t 0
+  have hY0 : Y c = 0 := inverseFlow_center hT hP htI
+  have hYd : HasFDerivAt Y (fderiv ℝ Y c) c :=
+    ((hYs.differentiable (by simp)) c).hasFDerivAt
+  have hκ : (fderiv ℝ Y c).adjoint k = S5.waveVector X k t 0 := rfl
   have has : ContDiff ℝ ∞ (amp t) :=
     contDiffOn_univ.mp (hamp.smooth.comp (contDiff_const.prodMk contDiff_id).contDiffOn
       (fun x _ => ⟨ht, mem_univ x⟩))
@@ -160,32 +158,32 @@ theorem leading_graph_hasFDerivAt_origin (hT : 0 < T) (hP : S5.Parent T U X pU D
   -- the raw leading field along the graph
   let phase : Vec3 → ℝ := fun x => ⟪k, Y x⟫_ℝ
   let Bf : Vec3 → Vec3 := fun x => (χ.value t * radialEnvelope ℓ (Y x)) • amp t (Y x)
-  have hphase₀ : phase 0 = 0 := by simp [phase, hY0]
-  have hphase : HasFDerivAt phase (innerSL ℝ ((fderiv ℝ Y 0).adjoint k)) 0 :=
+  have hphase₀ : phase c = 0 := by simp [phase, hY0]
+  have hphase : HasFDerivAt phase (innerSL ℝ ((fderiv ℝ Y c).adjoint k)) c :=
     (hasGradientAt_transportedPhase (A := fun _ => Y) (t := t) hYd).hasFDerivAt
-  have hFφ : HasFDerivAt (waveProfile h ∘ phase) (innerSL ℝ ((fderiv ℝ Y 0).adjoint k)) 0 := by
-    simpa only [one_smul] using hF'.comp_hasFDerivAt_of_eq 0 hphase hphase₀.symm
-  have haY : DifferentiableAt ℝ (amp t) (Y 0) := (has.differentiable (by simp)) _
-  have hB : DifferentiableAt ℝ Bf 0 := by
-    have hc : DifferentiableAt ℝ (fun _ : Vec3 => χ.value t) 0 := differentiableAt_const _
-    exact (hc.mul (((contDiff_radialEnvelope hℓ).differentiable (by simp) (Y 0)).comp 0
-      hYd.differentiableAt)).smul (haY.comp 0 hYd.differentiableAt)
-  have hB₀ : Bf 0 = χ.value t • amp t 0 := by
+  have hFφ : HasFDerivAt (waveProfile h ∘ phase) (innerSL ℝ ((fderiv ℝ Y c).adjoint k)) c := by
+    simpa only [one_smul] using hF'.comp_hasFDerivAt_of_eq c hphase hphase₀.symm
+  have haY : DifferentiableAt ℝ (amp t) (Y c) := (has.differentiable (by simp)) _
+  have hB : DifferentiableAt ℝ Bf c := by
+    have hc : DifferentiableAt ℝ (fun _ : Vec3 => χ.value t) c := differentiableAt_const _
+    exact (hc.mul (((contDiff_radialEnvelope hℓ).differentiable (by simp) (Y c)).comp c
+      hYd.differentiableAt)).smul (haY.comp c hYd.differentiableAt)
+  have hB₀ : Bf c = χ.value t • amp t 0 := by
     simp [Bf, hY0, radialEnvelope_eq_one hℓ (show ‖(0 : Vec3)‖ ≤ ℓ by simpa using hℓ.le)]
   have hd := hFφ.smul hB.hasFDerivAt
   rw [Function.comp_apply, hphase₀, hF0, zero_smul, zero_add, hB₀] at hd
   have hraw : HasFDerivAt (fun x => waveProfile h (phase x) • Bf x)
-      (χ.value t • rankOne ℝ (center t) (S5.waveVector X k t 0)) 0 := by
+      (χ.value t • rankOne ℝ (center t) (S5.waveVector X k t 0)) c := by
     refine hd.congr_fderiv ?_
     ext v
     simp [rankOne_apply, smul_smul, mul_comm, hκ, hamp0]
   -- near the origin the readout of `V_1` is the raw field
-  have hnear : ∀ᶠ x in 𝓝 (0 : Vec3), Y x ∈ centeredCell := by
+  have hnear : ∀ᶠ x in 𝓝 c, Y x ∈ centeredCell := by
     have hball : Metric.ball (0 : Vec3) (1 / 2) ⊆ centeredCell := by
       intro x hx i
       have hnorm : ‖x‖ < (1 : ℝ) / 2 := by simpa only [Metric.mem_ball, dist_zero_right] using hx
       exact abs_le.mp ((PiLp.norm_apply_le x i).trans hnorm.le)
-    have hc : ContinuousAt Y 0 := hYd.continuousAt
+    have hc : ContinuousAt Y c := hYd.continuousAt
     rw [ContinuousAt, hY0] at hc
     exact hc.eventually (mem_of_superset (Metric.ball_mem_nhds _ (by norm_num)) hball)
   apply hraw.congr_of_eventuallyEq
@@ -237,9 +235,9 @@ theorem centralReturn_eq (d : ParentGeometry hT U X k) (hP : S5.Parent T U X pU 
     let V : Velocity := U + graphRead Y (S5.expansion u P)
     let G : VP := (∑ p ∈ Finset.Icc 2 P, u.V p) + ∑ p ∈ Finset.Icc 1 P, S5.Cd u (p + 1)
     let Bs : VP := ∑ p ∈ Finset.Icc 2 P, u.B p
-    fderiv ℝ (V t) 0 - fderiv ℝ (U t) 0 -
+    fderiv ℝ (V t) (X 0 t 0) - fderiv ℝ (U t) (X 0 t 0) -
         χ.value t • rankOne ℝ (center t) (S5.waveVector X k t 0) =
-      fderiv ℝ (graphRead Y G t) 0 + fderiv ℝ (graphRead Y Bs t) 0 := by
+      fderiv ℝ (graphRead Y G t) (X 0 t 0) + fderiv ℝ (graphRead Y Bs t) (X 0 t 0) := by
   intro Y V G Bs
   have htI : t ∈ Icc 0 T := hst ht
   have hW : S5.expansion u P = u.V 1 + G + Bs := expansion_eq_split u hP1 hu.first_mean.1
@@ -248,10 +246,10 @@ theorem centralReturn_eq (d : ParentGeometry hT U X k) (hP : S5.Parent T U X pU 
     change U t x + (S5.expansion u P).val.val.val (t, Y t x, ⟪k, Y t x⟫_ℝ) = _
     rw [hW]
     rfl
-  have hUd : DifferentiableAt ℝ (U t) 0 :=
-    ((contDiff_slice hP.velocity_smooth htI).differentiable (by simp)) 0
-  have hd (f : VP) : DifferentiableAt ℝ (graphRead Y f t) 0 :=
-    ((graphRead_slice_smooth hT hP f htI).differentiable (by simp)) 0
+  have hUd : DifferentiableAt ℝ (U t) (X 0 t 0) :=
+    ((contDiff_slice hP.velocity_smooth htI).differentiable (by simp)) _
+  have hd (f : VP) : DifferentiableAt ℝ (graphRead Y f t) (X 0 t 0) :=
+    ((graphRead_slice_smooth hT hP f htI).differentiable (by simp)) _
   have hV1 := leading_graph_hasFDerivAt_origin hT hP hamp hst χ hℓ hF0 hF' (u.V 1)
     hu.leading_velocity ht
   rw [hread, fderiv_add hUd (((hd _).add (hd _)).add (hd _)), fderiv_add ((hd _).add (hd _)) (hd _),

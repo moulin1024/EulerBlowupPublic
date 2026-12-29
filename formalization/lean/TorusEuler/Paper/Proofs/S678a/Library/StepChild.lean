@@ -39,6 +39,7 @@ theorem exists_child_of_section5
     (hT : 0 < Tchild) {k : Vec3} {center : ℝ → Vec3} {amp : ℝ → Vec3 → Vec3}
     (d : ParentGeometry hT parent.velocity parent.flow k) (χ : PaperWaveCutoff activation Tchild)
     (hpar : S5.Parent Tchild parent.velocity parent.flow parent.pressure (μ ^ 9) lam)
+    (hsym : S5.OddParent Tchild parent.velocity parent.pressure)
     (hl : S5.Launch Tchild parent.flow k lam activation)
     (ho : S5.Origin Tchild parent.velocity parent.flow k (μ ^ 9) lam activation center)
     (hs : S5.IsSeed parent.velocity parent.flow k activation Tchild center amp)
@@ -111,8 +112,14 @@ theorem exists_child_of_section5
   have h8 := h58 hT d χ hpar hl ho amp hs depth hdep2 R S u hu hΓ
   have h9 := h59 hT d χ hpar hl ho amp hs depth hdep2 R S u hu hΓ
   dsimp only at h8 h9
-  obtain ⟨⟨hVsm, hVprop⟩, ⟨hPsm, hPper⟩, hRVeq, h547, h548o, h548b, h548R⟩ := h8
-  obtain ⟨h549, h550⟩ := h9
+  obtain ⟨⟨hVsm, hVprop'⟩, ⟨hPsm, hPper⟩, hRVeq, h547, h548o, h548b, h548R⟩ := h8
+  have hVprop := fun t ht => And.intro (hVprop' t ht).1
+    (And.intro ((hVprop' t ht).2.1 hsym) (hVprop' t ht).2.2)
+  obtain ⟨h549, h550'⟩ := h9
+  have h550 := fun t (ht : t ∈ Icc activation Tchild) => by
+    have h := h550' t ht
+    rw [Bridge.Parent.flow_origin hT hpar hsym (Bridge.Launch.active_subset hl ht)] at h
+    exact h
   have hb : 1 ≤ P.exponentParameter := P.exponentParameter_ge
   have hD2 : (2 : ℝ) ≤ μ ^ 9 := hμ.trans (le_self_pow₀ (by linarith) (by norm_num))
   have hV1 := average_firstLevel d hl hs (Bridge.radius_pos hpar a) (Bridge.radius_fits hD2 ha)
@@ -161,7 +168,7 @@ theorem exists_child_of_section5
   obtain ⟨hex, h11⟩ := h11
   obtain ⟨s⟩ := exists_cutoffChild hT hVsm hVper hex fun u p h => by
     obtain ⟨h1, -⟩ := h11 u p h
-    exact h1
+    exact ⟨h1.1, fun t ht => ⟨(h1.2 t ht).1 hsym, (h1.2 t ht).2⟩⟩
   have hTails := hTail hΛ0 s depth hVholder
   obtain ⟨-, -, hC3, hE, h57⟩ := h11 s.velocity s.pressure (isTruncation_of_cutoffChild s)
   have hNslab : 0 ≤ slabSpatialHolderHalfNorm Tchild 1 RV :=

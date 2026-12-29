@@ -147,11 +147,9 @@ remaining assumptions of §5.1 that it does not record (oddness and incompressib
 coercivity (5.2)) give `S5.Parent`. -/
 theorem parent_of_truncatedHierarchyParent {pU : Pressure} {D lam : ℝ}
     {d : ParentGeometry hT U X k} (data : TruncatedHierarchyParent d pU D lam)
-    (hodd : ∀ t ∈ Icc 0 T, Function.Odd (U t))
     (hdiv : ∀ t ∈ Icc 0 T, ∀ x, divergence (U t) x = 0)
     (hp : ContDiffOn ℝ ∞ (Function.uncurry pU) (Icc 0 T ×ˢ (univ : Set Vec3)))
     (hpper : ∀ t ∈ Icc 0 T, SpatiallyPeriodic (pU t))
-    (hRodd : ∀ t ∈ Icc 0 T, Function.Odd (momentumResidual (Icc 0 T) U pU t))
     (hcoer : ∀ t ∈ Icc 0 T, ∀ x v : Vec3,
       ⟪(fderiv ℝ (gradient (pU t)) x - fderiv ℝ (momentumResidual (Icc 0 T) U pU t) x) v, v⟫_ℝ ≤
         ‖v‖ ^ 2) :
@@ -162,7 +160,6 @@ theorem parent_of_truncatedHierarchyParent {pU : Pressure} {D lam : ℝ}
   flow := data.flow
   velocity_smooth := data.velocity_smooth
   velocity_periodic := data.velocity_periodic
-  velocity_odd := hodd
   divergence_free := hdiv
   velocity_band := ⟨data.torusVelocity, fun t ht =>
     ⟨fun x => congrFun (data.velocity_lift t ht) x, data.velocity_band t ht⟩⟩
@@ -171,7 +168,6 @@ theorem parent_of_truncatedHierarchyParent {pU : Pressure} {D lam : ℝ}
   inverse_deformation_le := data.inverse_deformation_le
   pressure_smooth := hp
   pressure_periodic := hpper
-  residual_odd := hRodd
   residual_band := ⟨data.torusResidual, fun t ht =>
     ⟨data.residual_lift t ht, data.residual_band t ht, data.residual_size t ht⟩⟩
   coercive := hcoer
@@ -209,10 +205,10 @@ theorem Parent.exists_lipschitz (hT : 0 < T) (hP : S5.Parent T U X pU D lam) :
     hP.velocity_periodic
 
 /-- The odd parent flow fixes the origin: `X(t,0) = 0`. -/
-theorem Parent.flow_origin (hT : 0 < T) (hP : S5.Parent T U X pU D lam) {t : ℝ}
-    (ht : t ∈ Icc 0 T) : X 0 t 0 = 0 := by
+theorem Parent.flow_origin (hT : 0 < T) (hP : S5.Parent T U X pU D lam)
+    (hodd : S5.OddParent T U pU) {t : ℝ} (ht : t ∈ Icc 0 T) : X 0 t 0 = 0 := by
   obtain ⟨Lp, hLp⟩ := Parent.exists_lipschitz hT hP
-  have he := hP.flow.odd hLp hP.velocity_odd (left_mem_Icc.mpr hT.le) ht (0 : Vec3)
+  have he := hP.flow.odd hLp hodd.velocity_odd (left_mem_Icc.mpr hT.le) ht (0 : Vec3)
   rw [neg_zero] at he
   ext i
   have hi := congrArg (fun y : Vec3 => y i) he
@@ -220,18 +216,17 @@ theorem Parent.flow_origin (hT : 0 < T) (hP : S5.Parent T U X pU D lam) {t : ℝ
   simpa only [PiLp.zero_apply] using (show (X 0 t 0) i = 0 by linarith)
 
 /-- At the origin `M(t,0) = ∇U(t,0)`. -/
-theorem Parent.strainField_origin (hT : 0 < T) (hP : S5.Parent T U X pU D lam) {t : ℝ}
-    (ht : t ∈ Icc 0 T) : S5.strainField U X t 0 = fderiv ℝ (U t) 0 := by
+theorem Parent.strainField_origin (hT : 0 < T) (hP : S5.Parent T U X pU D lam)
+    (hodd : S5.OddParent T U pU) {t : ℝ} (ht : t ∈ Icc 0 T) : S5.strainField U X t 0 = fderiv ℝ (U t) 0 := by
   unfold S5.strainField
-  rw [Parent.flow_origin hT hP ht]
+  rw [Parent.flow_origin hT hP hodd ht]
 
 /-- The central data of `S5.Origin` in the form used by the library seed lemmas:
-`CenterWaveOn` at the parent gradient `∇U(t,0)`. -/
-theorem Origin.centerWaveOn_gradient {center : ℝ → Vec3} (hP : S5.Parent T U X pU D lam)
-    (hL : S5.Launch T X k lam t₀) (hO : S5.Origin T U X k D lam t₀ center) :
-    CenterWaveOn (fun t => fderiv ℝ (U t) 0) (fun t => S5.waveVector X k t 0) center t₀ T D :=
-  hO.wave.congr_gradient fun _ ht =>
-    Parent.strainField_origin (Launch.end_pos hL) hP (Launch.active_subset hL ht)
+`CenterWaveOn` at the parent gradient `∇U(t,X(t,0))` along the central particle. -/
+theorem Origin.centerWaveOn_gradient {center : ℝ → Vec3}
+    (hO : S5.Origin T U X k D lam t₀ center) :
+    CenterWaveOn (fun t => fderiv ℝ (U t) (X 0 t 0)) (fun t => S5.waveVector X k t 0) center t₀ T D :=
+  hO.wave
 
 /-- The launch covector recovered from the central covector at `t₀`,
 `(D_aX(t₀,0))^T κ(t₀,0)`, is `k_*` (as in the library seed constructions). -/

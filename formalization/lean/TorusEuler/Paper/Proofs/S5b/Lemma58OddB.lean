@@ -73,37 +73,37 @@ theorem phaseMean_comp_neg {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
 
 section Parent
 
-variable (hT : 0 < T) (hP : S5.Parent T U X pU D lam)
-include hT hP
+variable (hT : 0 < T) (hP : S5.Parent T U X pU D lam) (hsym : S5.OddParent T U pU)
+include hT hP hsym
 
 /-- `X(t,·)` (from time `0` to `t`) is odd. -/
 theorem flow_odd {t : ℝ} (ht : t ∈ Icc 0 T) (a : Vec3) : X 0 t (-a) = -X 0 t a := by
   obtain ⟨K, hK⟩ := Bridge.Parent.exists_lipschitz hT hP
-  exact hP.flow.odd hK hP.velocity_odd (left_mem_Icc.mpr hT.le) ht a
+  exact hP.flow.odd hK hsym.velocity_odd (left_mem_Icc.mpr hT.le) ht a
 
 /-- `D_aX(t,·)` is even. -/
 theorem deformation_even {t : ℝ} (ht : t ∈ Icc 0 T) (a : Vec3) :
     fderiv ℝ (X 0 t) (-a) = fderiv ℝ (X 0 t) a := by
   obtain ⟨K, hK⟩ := Bridge.Parent.exists_lipschitz hT hP
-  exact even_fderiv_of_odd (hP.flow.odd hK hP.velocity_odd (left_mem_Icc.mpr hT.le) ht) a
+  exact even_fderiv_of_odd (hP.flow.odd hK hsym.velocity_odd (left_mem_Icc.mpr hT.le) ht) a
 
 /-- `κ(t,·)` is even. -/
 theorem waveVector_neg {t : ℝ} (ht : t ∈ Icc 0 T) (a : Vec3) :
     S5.waveVector X k t (-a) = S5.waveVector X k t a := by
   obtain ⟨K, hK⟩ := Bridge.Parent.exists_lipschitz hT hP
-  exact (hP.flow.even_materialGradient_and_labelWaveVector hK hP.velocity_odd
+  exact (hP.flow.even_materialGradient_and_labelWaveVector hK hsym.velocity_odd
     (left_mem_Icc.mpr hT.le) ht k).2 a
 
 /-- `M(t,·)` is even. -/
 theorem strainField_neg {t : ℝ} (ht : t ∈ Icc 0 T) (a : Vec3) :
     S5.strainField U X t (-a) = S5.strainField U X t a := by
   obtain ⟨K, hK⟩ := Bridge.Parent.exists_lipschitz hT hP
-  exact (hP.flow.even_materialGradient_and_labelWaveVector hK hP.velocity_odd
+  exact (hP.flow.even_materialGradient_and_labelWaveVector hK hsym.velocity_odd
     (left_mem_Icc.mpr hT.le) ht (0 : Vec3)).1 a
 
 /-- The coefficient profiles of an odd parent are even (library `ParentGeometry.reflection`). -/
 theorem evenGeometry (d : ParentGeometry hT U X k) : EvenGeometry d :=
-  let h := d.reflection hP.flow hP.velocity_smooth hP.velocity_periodic hP.velocity_odd
+  let h := d.reflection hP.flow hP.velocity_smooth hP.velocity_periodic hsym.velocity_odd
   ⟨h.1, h.2.1, h.2.2.1⟩
 
 /-- **The seed is even in the label**: `𝐚(t,-a) = 𝐚(t,a)` on `[t₀,T]`, since `𝐚(t,-a)` solves
@@ -117,14 +117,14 @@ theorem seed_even (hL : S5.Launch T X k lam t₀) {amp : ℝ → Vec3 → Vec3}
         exact hamp.at_origin t ht
       start := fun a => by
         show amp t₀ (-a) = _
-        rw [hamp.start (-a), waveVector_neg hT hP (Bridge.Launch.start_mem hL) a]
+        rw [hamp.start (-a), waveVector_neg hT hP hsym (Bridge.Launch.start_mem hL) a]
       equation := fun a t ht => by
         have h := hamp.equation (-a) t ht
-        rwa [strainField_neg hT hP (Bridge.Launch.active_subset hL ht) a,
-          waveVector_neg hT hP (Bridge.Launch.active_subset hL ht) a] at h
+        rwa [strainField_neg hT hP hsym (Bridge.Launch.active_subset hL ht) a,
+          waveVector_neg hT hP hsym (Bridge.Launch.active_subset hL ht) a] at h
       transverse := fun a t ht => by
         show ⟪S5.waveVector X k t a, amp t (-a)⟫_ℝ = 0
-        rw [← waveVector_neg hT hP (Bridge.Launch.active_subset hL ht) a]
+        rw [← waveVector_neg hT hP hsym (Bridge.Launch.active_subset hL ht) a]
         exact hamp.transverse (-a) t ht
       smooth := hamp.smooth.comp (contDiffOn_fst.prodMk contDiffOn_snd.neg)
         (fun z hz => ⟨hz.1, mem_univ _⟩) }
@@ -136,7 +136,7 @@ theorem leading_neg (hL : S5.Launch T X k lam t₀) {amp : ℝ → Vec3 → Vec3
     (ht : t ∈ Icc t₀ T) (a : Vec3) (s : ℝ) :
     S5.leading ℓ h amp t (-a) (-s) = -S5.leading ℓ h amp t a s := by
   simp only [S5.leading]
-  rw [radialEnvelope_neg, odd_waveProfile hh hh₁ s, seed_even hT hP hL hamp t ht a, mul_neg,
+  rw [radialEnvelope_neg, odd_waveProfile hh hh₁ s, seed_even hT hP hsym hL hamp t ht a, mul_neg,
     neg_smul]
 
 /-- `𝗉[A₁] = -p_w g P_h` is even in `(a,s)` on `[t₀,T]`. -/
@@ -146,8 +146,8 @@ theorem leadingPressure_neg (hL : S5.Launch T X k lam t₀) {amp : ℝ → Vec3 
     S5.leadingPressure U X k ℓ h amp t (-a) (-s) = S5.leadingPressure U X k ℓ h amp t a s := by
   have ht' := Bridge.Launch.active_subset hL ht
   simp only [S5.leadingPressure]
-  rw [radialEnvelope_neg, waveVector_neg hT hP ht' a, seed_even hT hP hL hamp t ht a,
-    strainField_neg hT hP ht' a, even_wavePressurePrimitive hh hh₁ s]
+  rw [radialEnvelope_neg, waveVector_neg hT hP hsym ht' a, seed_even hT hP hsym hL hamp t ht a,
+    strainField_neg hT hP hsym ht' a, even_wavePressurePrimitive hh hh₁ s]
 
 end Parent
 
@@ -160,7 +160,8 @@ variable {hT : 0 < T} {d : ParentGeometry hT U X k}
 set_option maxHeartbeats 1000000 in
 /-- **(5.11) is preserved**: if `(B, q̄)` solves the mean equation with source `f̄`, then
 `(ϱB, q̄ ∘ reflection)` solves it with source `ϱf̄` (displacement `-z(t,-a)`, velocity `-v(t,-a)`). -/
-theorem meanSolution_vrefl (hP : S5.Parent T U X pU D lam) (hd : EvenGeometry d)
+theorem meanSolution_vrefl (hP : S5.Parent T U X pU D lam)
+    (hsym : S5.OddParent T U pU) (hd : EvenGeometry d)
     {f B : HierarchyTwistedProfile T k Vec3} {q : HierarchyTwistedProfile T k ℝ}
     (h : S5.MeanSolution d f B q) :
     S5.MeanSolution d (vrefl f) (vrefl B) (reflection q) where
@@ -195,12 +196,13 @@ theorem meanSolution_vrefl (hP : S5.Parent T U X pU D lam) (hd : EvenGeometry d)
       exact hdiv t ht (-a)
     · rw [vrefl_eval]
       simp only [hierarchyProfileReflection_apply]
-      rw [hB t ht (-a) (-s), deformation_even hT hP ht a, map_neg]
+      rw [hB t ht (-a) (-s), deformation_even hT hP hsym ht a, map_neg]
 
 set_option maxHeartbeats 1000000 in
 /-- **(5.15) is preserved**: if `(V, 𝗉)` solves the transverse equation from zero with source `f`,
 then `(ϱV, 𝗉 ∘ reflection)` solves it with source `ϱf`. -/
-theorem transverseSolution_vrefl (hP : S5.Parent T U X pU D lam) (hd : EvenGeometry d)
+theorem transverseSolution_vrefl (hP : S5.Parent T U X pU D lam)
+    (hsym : S5.OddParent T U pU) (hd : EvenGeometry d)
     {f V : HierarchyTwistedProfile T k Vec3} {q : HierarchyTwistedProfile T k ℝ}
     (h : S5.TransverseSolution d f V q) :
     S5.TransverseSolution d (vrefl f) (vrefl V) (reflection q) where
@@ -208,7 +210,7 @@ theorem transverseSolution_vrefl (hP : S5.Parent T U X pU D lam) (hd : EvenGeome
   transverse := fun t ht a s => by
     rw [vrefl_eval]
     simp only [hierarchyProfileReflection_apply]
-    rw [inner_neg_right, ← waveVector_neg hT hP ht a, h.transverse t ht (-a) (-s), neg_zero]
+    rw [inner_neg_right, ← waveVector_neg hT hP hsym ht a, h.transverse t ht (-a) (-s), neg_zero]
   mean_zero := by rw [average_vrefl, h.mean_zero, map_zero]
   initial := fun a s => by
     rw [vrefl_eval]
@@ -317,14 +319,15 @@ theorem average_first (hL : S5.Launch T X k lam t₀) {amp : ℝ → Vec3 → Ve
 set_option maxHeartbeats 2000000 in
 /-- **The reflected family is an expansion with the same data** (`R ↦ ϱR`, `S ↦ ϱS`): every
 clause of `S5.IsExpansion` is preserved by the symmetry `(a,s) ↦ (-a,-s)`. -/
-theorem isExpansion_reflFamily (hP : S5.Parent T U X pU D lam) (hL : S5.Launch T X k lam t₀)
+theorem isExpansion_reflFamily (hP : S5.Parent T U X pU D lam)
+    (hsym : S5.OddParent T U pU) (hL : S5.Launch T X k lam t₀)
     {amp : ℝ → Vec3 → Vec3} (hamp : S5.IsSeed U X k t₀ T center amp)
     {χ : PaperWaveCutoff t₀ T} {ℓ h : ℝ} (hℓ : 0 < ℓ) (hfit : 2 * ℓ < 1 / 2) (hh : 0 < h)
     (hh₁ : h ≤ 1) {P : ℕ} {R S : HierarchyTwistedProfile T k Vec3}
     {u : HierarchyProfiles (HierarchyTwistedProfile T k Vec3) (HierarchyTwistedProfile T k ℝ)}
     (hu : S5.IsExpansion d pU χ ℓ h amp P R S u) :
     S5.IsExpansion d pU χ ℓ h amp P (vrefl R) (vrefl S) (reflFamily u) := by
-  have hd := evenGeometry hT hP d
+  have hd := evenGeometry hT hP hsym d
   have hS := activation_average d hℓ hfit hh hh₁ hu
   have hcS : S5.curlCorrection d (vrefl S) = vrefl (S5.curlCorrection d S) :=
     curlCorrection_vrefl hd S hS
@@ -346,25 +349,25 @@ theorem isExpansion_reflFamily (hP : S5.Parent T U X pU D lam) (hL : S5.Launch T
     simp only [hierarchyProfileReflection_apply]
     rw [hu.residual (t, -a, -s) ⟨ht, mem_univ _⟩]
     simp only
-    rw [flow_odd hT hP ht a, hP.residual_odd t ht, neg_neg]
+    rw [flow_odd hT hP hsym ht a, hsym.residual_odd t ht, neg_neg]
   · rw [vrefl_eval]
     simp only [hierarchyProfileReflection_apply]
     rw [hu.activation t ht (-a) (neg_mem_centeredCell ha) (-s)]
     by_cases htt : t < t₀
     · rw [χ.derivative_zero_before hT ht htt, zero_smul, zero_smul, neg_zero]
-    · rw [leading_neg hT hP hL hamp hh hh₁ (hact t ht htt) a s, smul_neg, neg_neg]
+    · rw [leading_neg hT hP hsym hL hamp hh hh₁ (hact t ht htt) a s, smul_neg, neg_neg]
   · rw [reflFamily_V, vrefl_eval]
     simp only [hierarchyProfileReflection_apply]
     rw [hu.leading_velocity t ht (-a) (neg_mem_centeredCell ha) (-s)]
     by_cases htt : t < t₀
     · rw [χ.zero_before t ht htt, zero_smul, zero_smul, neg_zero]
-    · rw [leading_neg hT hP hL hamp hh hh₁ (hact t ht htt) a s, smul_neg, neg_neg]
+    · rw [leading_neg hT hP hsym hL hamp hh hh₁ (hact t ht htt) a s, smul_neg, neg_neg]
   · rw [reflFamily_p, reflection_eval]
     simp only [hierarchyProfileReflection_apply]
     rw [hu.leading_pressure t ht (-a) (neg_mem_centeredCell ha) (-s)]
     by_cases htt : t < t₀
     · rw [χ.zero_before t ht htt, zero_mul, zero_mul]
-    · rw [leadingPressure_neg hT hP hL hamp hh hh₁ (hact t ht htt) a s]
+    · rw [leadingPressure_neg hT hP hsym hL hamp hh hh₁ (hact t ht htt) a s]
   · rw [Cd_reflFamily, hu.first_correction, map_zero]
   · exact ⟨by rw [reflFamily_B, hu.first_mean.1, map_zero],
       by rw [reflFamily_q, hu.first_mean.2, map_zero]⟩
@@ -378,14 +381,14 @@ theorem isExpansion_reflFamily (hP : S5.Parent T U X pU D lam) (hL : S5.Launch T
   · obtain ⟨hm, hn⟩ := hu.mean p hp
     refine ⟨?_, fun t ht => ?_⟩
     · rw [hcS, meanSource_vrefl u hd, reflFamily_B, reflFamily_q]
-      exact meanSolution_vrefl hP hd hm
+      exact meanSolution_vrefl hP hsym hd hm
     · rw [reflFamily_q]
       simp only [reflection_eval, hierarchyProfileReflection_apply, neg_zero]
       rw [integral_centeredCell_neg (fun a => (u.q p).val.val.val (t, a, 0))]
       exact hn t ht
   · rw [hcS, oscSource_vrefl u hd, suppSource_vrefl u hd, ← map_add vrefl, reflFamily_V,
       reflFamily_p]
-    exact transverseSolution_vrefl hP hd (hu.transverse p hp)
+    exact transverseSolution_vrefl hP hsym hd (hu.transverse p hp)
   · exact ⟨by rw [reflFamily_V, hu.top.1, map_zero], by rw [reflFamily_B, hu.top.2, map_zero]⟩
 
 end Expansion

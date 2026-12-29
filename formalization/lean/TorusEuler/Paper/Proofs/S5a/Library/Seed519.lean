@@ -304,20 +304,16 @@ theorem exists_seedOn_of_D6 (c : ℝ) (hc : 0 ≤ c) (p : ℕ) :
   have hX := hP.flow
   have hU := hP.velocity_smooth
   have hper := hP.velocity_periodic
-  have hodd := hP.velocity_odd
   have hF := hP.deformation_le
   have hG := hP.inverse_deformation_le
   have hM := hP.gradient_le
   have hD : 2 ≤ D := hP.scale_ge_two
   have ht₀ : t₀ ∈ Icc 0 T := ⟨hL.start_nonneg, hL.start_lt.le⟩
   have hT₁ : T ≤ 1 := hP.time_le_one
-  have hCenter := Bridge.Origin.centerWaveOn_gradient hP hL hO
-  have hkdef := Bridge.Launch.carrier_eq hP hL
-  generalize hκ : (fun t => S5.waveVector X k t 0) = κ at hCenter hkdef
-  have hκt : κ t₀ = S5.waveVector X k t₀ 0 := by rw [← hκ]
+  have hCenter := Bridge.Origin.centerWaveOn_gradient hO
+  generalize hκ : (fun t => S5.waveVector X k t 0) = κ at hCenter
   obtain ⟨hSmall, hNear⟩ := hRadius hD hell.le hellA
   let L := c * D ^ (p + 2)
-  have hkdef' : (fderiv ℝ (X 0 t₀) (0 : Vec3)).adjoint (κ t₀) = k := by rw [hκt]; exact hkdef
   let F (t : ℝ) (a : Vec3) := fderiv ℝ (X 0 t) a
   let G (t : ℝ) (a : Vec3) := fderiv ℝ (X t 0) (X 0 t a)
   let M (t : ℝ) (a : Vec3) := fderiv ℝ (U t) (X 0 t a)
@@ -329,21 +325,11 @@ theorem exists_seedOn_of_D6 (c : ℝ) (hc : 0 ≤ c) (p : ℕ) :
   have h₀ : (0 : ℝ) ∈ Icc 0 T := left_mem_Icc.mpr hT.le
   have hStart : t₀ ∈ Icc t₀ T := left_mem_Icc.mpr ht₀.2
   have hsub : Icc t₀ T ⊆ Icc 0 T := Icc_subset_Icc_left ht₀.1
-  obtain ⟨Lp, hLp⟩ := exists_lipschitzWith_of_contDiffOn_periodic hT (hU₂.of_le (by norm_num)) hper
-  have hFix (t : ℝ) (ht : t ∈ Icc 0 T) : X 0 t (0 : Vec3) = 0 := by
-    have he := hX.odd hLp hodd h₀ ht (0 : Vec3)
-    rw [neg_zero] at he
-    ext i
-    have hi := congrArg (fun y : Vec3 => y i) he
-    simp only [PiLp.neg_apply] at hi
-    simpa only [PiLp.zero_apply] using (show (X 0 t 0) i = 0 by linarith)
-  have hMzero (t : ℝ) (ht : t ∈ Icc t₀ T) : M t 0 = fderiv ℝ (U t) 0 := by
-    simp only [M, hFix t (hsub ht)]
-  obtain ⟨hknz, hkc⟩ := hX.center_coframe_covector_eq hT hU₂ hper hodd ht₀ hCenter.covector
-  rw [hkdef'] at hkc
-  have hk : k ≠ 0 := by rw [← hkdef']; exact hknz (hCenter.nonzero t₀ hStart).1
-  have hkeq (t : ℝ) (ht : t ∈ Icc t₀ T) : (G t 0).adjoint k = κ t := by
-    simpa only [G, hFix t (hsub ht)] using hkc t ht
+  have hMzero (t : ℝ) (_ : t ∈ Icc t₀ T) : M t 0 = fderiv ℝ (U t) (X 0 t 0) := rfl
+  have hk : k ≠ 0 := hL.carrier_ne_zero
+  have hkeq (t : ℝ) (_ : t ∈ Icc t₀ T) : (G t 0).adjoint k = κ t := by
+    rw [← hκ]
+    rfl
   have hΛ : 0 < ‖κ t₀‖ := norm_pos_iff.mpr (hCenter.nonzero t₀ hStart).1
   have hFreq : ‖labelWaveVector X 0 0 k t₀‖ = ‖κ t₀‖ :=
     congrArg norm (hkeq t₀ hStart)

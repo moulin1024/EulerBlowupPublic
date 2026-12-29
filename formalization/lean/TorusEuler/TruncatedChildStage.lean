@@ -243,7 +243,9 @@ structure TruncatedChildStage (T Λ : ℝ) (ψ : Vec3 → ℝ)
   cutoff : ∀ t z, torusVelocity t z = realVectorFourierCutoff ψ Λ (approximateTorus t) z
   smooth_velocity : ContDiffOn ℝ ∞ (fun z : ℝ × Vec3 => torusVelocity z.1 (toUnitTorus z.2))
     (Icc 0 T ×ˢ (univ : Set Vec3))
-  odd_velocity : ∀ t ∈ Icc 0 T, Function.Odd (fun x => torusVelocity t (toUnitTorus x))
+  /-- The cutoff keeps the symmetry of the approximate velocity. -/
+  odd_velocity : (∀ t ∈ Icc 0 T, Function.Odd (V t)) →
+    ∀ t ∈ Icc 0 T, Function.Odd (fun x => torusVelocity t (toUnitTorus x))
   divergence_free : ∀ t ∈ Icc 0 T, ∀ x, divergence (fun y => torusVelocity t (toUnitTorus y)) x = 0
   velocity_band : ∀ t ∈ Icc 0 T, RealTorusFourierBand (2 * Λ) (torusVelocity t)
   smooth_pressure : ContDiffOn ℝ ∞ (Function.uncurry pressure) (Icc 0 T ×ˢ (univ : Set Vec3))
@@ -469,7 +471,7 @@ theorem nonempty_truncatedChildStage {T Λ : ℝ} (hT : 0 < T)
     approximateResidual_rep := hgRV
     cutoff := fun _ _ => rfl
     smooth_velocity := hs
-    odd_velocity := fun t ht => (hSlices t ht).2.1
+    odd_velocity := fun _ t ht => (hSlices t ht).2.1
     divergence_free := fun t ht => (hSlices t ht).2.2.1
     velocity_band := ?_
     smooth_pressure := hp
@@ -1001,7 +1003,8 @@ theorem exists_derivedLowBounds :
     (fun t ht => (hData t ht).2.1) (fun t ht => (hData t ht).2.2)
 
 /-- The true cutoff residual inherits oddness from the child velocity. -/
-theorem odd_residual (s : TruncatedChildStage T Λ ψ V RV) (hT : 0 < T)
+theorem odd_residual (s : TruncatedChildStage T Λ ψ V RV)
+    (hVodd : ∀ t ∈ Icc 0 T, Function.Odd (V t)) (hT : 0 < T)
     (hΛ : 0 ≤ Λ) {t : ℝ} (ht : t ∈ Icc 0 T) :
     Function.Odd (s.residual t) := by
   obtain ⟨R, A, hR, _, hA, hD⟩ := s.residual_projectedData hT hΛ ht
@@ -1011,7 +1014,7 @@ theorem odd_residual (s : TruncatedChildStage T Λ ψ V RV) (hT : 0 < T)
     rw [← hR x]
     exact hD x
   exact odd_closedSlab_momentumResidual_of_projectedData ht s.torusVelocity s.pressure
-    (s.velocity_band t ht) s.odd_velocity A hA hDeriv hT
+    (s.velocity_band t ht) (s.odd_velocity hVodd) A hA hDeriv hT
 
 end TruncatedChildStage
 

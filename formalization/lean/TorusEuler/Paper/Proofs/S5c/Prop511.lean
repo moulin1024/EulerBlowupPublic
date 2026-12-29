@@ -114,7 +114,8 @@ theorem Proof.proposition_5_11_of (h5_8 : Statement.lemma_5_8) (h5_9 : Statement
       amp hamp P hP2 R S w hw hsmall
   intro Y V Pres RV ε e
   have hVper (t : ℝ) (ht : t ∈ Icc 0 T) : SpatiallyPeriodic (V t) := (hVt t ht).1
-  have hVodd (t : ℝ) (ht : t ∈ Icc 0 T) : Function.Odd (V t) := (hVt t ht).2.1
+  have hVodd (hsym : S5.OddParent T U pU) (t : ℝ) (ht : t ∈ Icc 0 T) : Function.Odd (V t) :=
+    (hVt t ht).2.1 hsym
   have hVdiv (t : ℝ) (ht : t ∈ Icc 0 T) : ∀ x, divergence (V t) x = 0 := (hVt t ht).2.2
   -- `R_V` is smooth and periodic, by (5.46)
   have hRV : ContDiffOn ℝ ∞ (Function.uncurry RV) (Icc 0 T ×ˢ (univ : Set Vec3)) :=
@@ -145,7 +146,7 @@ theorem Proof.proposition_5_11_of (h5_8 : Statement.lemma_5_8) (h5_9 : Statement
     (hCx (Fin 3 → ComplexEuclideanVec3)).2.2.2.2.2.2.2
   -- the child stage and its bounds
   obtain ⟨s⟩ := Lib.S5c.nonempty_truncatedChildStage hpar hdivc hband htime hspace hT aP hVs hRV hVper
-    hRVper hVodd hVdiv hMom'
+    hRVper hVdiv hMom'
   have hKspec := (hBounds P hP2).choose_spec
   have hKc : Kc P = (hBounds P hP2).choose := by simp [Kc, hP2]
   have hK : 0 ≤ Kc P := hKc ▸ hKspec.1
@@ -205,11 +206,11 @@ theorem Proof.proposition_5_11_of (h5_8 : Statement.lemma_5_8) (h5_9 : Statement
     fun t ht t' ht' => ⟨?_, ?_, ?_⟩, ?_⟩
   -- `u` smooth, odd, divergence free, frequencies at most `2Λ`
   · exact s.smooth_velocity.congr fun z hz => congrFun (hvel z.1 hz.1) z.2
-  · rw [hvel t ht]; exact s.odd_velocity t ht
+  · intro hsym; rw [hvel t ht]; exact s.odd_velocity (hVodd hsym) t ht
   · rw [hvel t ht]; exact s.divergence_free t ht
   · exact ⟨s.torusVelocity t, fun x => (congrFun (hvel t ht) x).symm, s.velocity_band t ht⟩
   -- `R_u` odd, divergence free, frequencies at most `4Λ`
-  · rw [hRu t ht]; exact s.odd_residual hT hΛ₀.le ht
+  · intro hsym; rw [hRu t ht]; exact s.odd_residual (hVodd hsym) hT hΛ₀.le ht
   · rw [hRu t ht]; exact s.divergence_free_residual hT ht
   · obtain ⟨r, _, hr, hband4, _, _⟩ := s.residual_projectedData hT hΛ₀.le ht
     exact ⟨r, fun x => (hr x).trans (congrFun (hRu t ht) x).symm, hband4⟩

@@ -96,7 +96,8 @@ def Body58 (a b : ℕ) (Γ : ℕ → ℝ) (K : ℕ → ℕ → ℝ) : Prop :=
         let Wosc := graphRead Y (W - A.average W)
         let Wbar := graphRead Y (∑ p ∈ Finset.Icc 2 P, u.B p)
         (ContDiffOn ℝ ∞ (Function.uncurry V) (Icc 0 T ×ˢ (univ : Set Vec3)) ∧
-          ∀ t ∈ Icc 0 T, SpatiallyPeriodic (V t) ∧ Function.Odd (V t) ∧
+          ∀ t ∈ Icc 0 T, SpatiallyPeriodic (V t) ∧
+            (S5.OddParent T U pU → Function.Odd (V t)) ∧
             ∀ x, divergence (V t) x = 0) ∧
         (ContDiffOn ℝ ∞ (Function.uncurry Pres) (Icc 0 T ×ˢ (univ : Set Vec3)) ∧
           ∀ t ∈ Icc 0 T, SpatiallyPeriodic (Pres t)) ∧
@@ -137,7 +138,7 @@ def Body59 (a b : ℕ) (Γ : ℕ → ℝ) : Prop :=
           ⟪v, fderiv ℝ (gradient (Pnat t)) x v⟫_ℝ ≤ Γ P * D ^ b * lam ^ (-1 / 4 : ℝ) * ‖v‖ ^ 2) ∧
         -- (5.50)
         ∀ t ∈ Icc t₀ T,
-          ‖fderiv ℝ (V t) 0 - fderiv ℝ (U t) 0 -
+          ‖fderiv ℝ (V t) (X 0 t 0) - fderiv ℝ (U t) (X 0 t 0) -
               χ.value t • InnerProductSpace.rankOne ℝ (center t) (S5.waveVector X k t 0)‖ ≤
             lam ^ (-1 / 3 : ℝ)
 
@@ -193,11 +194,13 @@ def Body511 (ψ : Vec3 → ℝ) (a b : ℕ) (Γ : ℕ → ℝ) (C : ℝ) (K : �
           let Ru := momentumResidual (Icc 0 T) u p
           -- `u` smooth, odd, divergence free, frequencies at most `2Λ`
           (ContDiffOn ℝ ∞ (Function.uncurry u) (Icc 0 T ×ˢ (univ : Set Vec3)) ∧
-            ∀ t ∈ Icc 0 T, Function.Odd (u t) ∧ (∀ x, divergence (u t) x = 0) ∧
+            ∀ t ∈ Icc 0 T, (S5.OddParent T U pU → Function.Odd (u t)) ∧
+              (∀ x, divergence (u t) x = 0) ∧
               ∃ c : C(UnitAddTorus (Fin 3), Vec3),
                 (∀ x, c (toUnitTorus x) = u t x) ∧ RealTorusFourierBand (2 * Λ) c) ∧
           -- `R_u` odd, divergence free, frequencies at most `4Λ`
-          (∀ t ∈ Icc 0 T, Function.Odd (Ru t) ∧ (∀ x, divergence (Ru t) x = 0) ∧
+          (∀ t ∈ Icc 0 T, (S5.OddParent T U pU → Function.Odd (Ru t)) ∧
+            (∀ x, divergence (Ru t) x = 0) ∧
             ∃ c : C(UnitAddTorus (Fin 3), Vec3),
               (∀ x, c (toUnitTorus x) = Ru t x) ∧ RealTorusFourierBand (4 * Λ) c) ∧
           -- (5.56)

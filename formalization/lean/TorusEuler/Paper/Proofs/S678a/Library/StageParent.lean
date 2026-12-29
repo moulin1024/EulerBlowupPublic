@@ -78,7 +78,8 @@ theorem stage_parent (hB_1 : Statement.lemma_B_1) :
       ∀ (P : InductiveEulerParameters), N ≤ P.frequency 0 →
         ∀ {n : ℕ} {activation T : ℝ} (s : InductiveEulerStage P n activation),
           0 < T → T ≤ P.slab n activation → T ≤ 1 →
-          S5.Parent T s.velocity s.flow s.pressure (P.frequency n ^ 9) (P.frequency (n + 1)) := by
+          S5.Parent T s.velocity s.flow s.pressure (P.frequency n ^ 9) (P.frequency (n + 1)) ∧
+            S5.OddParent T s.velocity s.pressure := by
   obtain ⟨N₀, K, hN₀, hK, hBounds⟩ := projectedMomentum_bounds_of_hB1 hB_1
   let N := max 4 (max N₀ (2 * K))
   refine ⟨N, le_max_left _ _, ?_⟩
@@ -136,14 +137,13 @@ theorem stage_parent (hB_1 : Statement.lemma_B_1) :
         exact e) hold
   have h2f : f ≤ f ^ 9 := le_self_pow₀ hf (by norm_num)
   have hfD : f ^ 5 ≤ f ^ 9 := pow_le_pow_right₀ hf (by norm_num)
-  refine
+  refine ⟨
     { time_le_one := hT1
       scale_ge_two := by linarith
       frequency_ge_one := hnext
       flow := hX
       velocity_smooth := hu
       velocity_periodic := hper
-      velocity_odd := fun t ht => s.odd_velocity t (hsub ht)
       divergence_free := fun t ht => s.divergence_free t (hsub ht)
       velocity_band := ⟨s.torusVelocity, fun t ht =>
         ⟨fun x => rfl, band_mono (by linarith) (s.velocity_band t (hsub ht))⟩⟩
@@ -154,13 +154,13 @@ theorem stage_parent (hB_1 : Statement.lemma_B_1) :
         (((s.deformation.bounds t (hsub ht)).2.2 (s.flow 0 t a)).2).trans h2f
       pressure_smooth := hp
       pressure_periodic := fun t ht => s.periodic_pressure t (hsub ht)
-      residual_odd := hoR
       residual_band := ⟨Rtor, fun t ht =>
         ⟨fun x => (hRtor t (hsub ht) x).trans (congrFun (hRrestrict t ht) x).symm,
           band_mono (by linarith) (hBand t (hsub ht)).1,
           (hRnorm t (hsub ht)).trans
             (Real.rpow_le_rpow_of_exponent_le hnext (by norm_num))⟩⟩
-      coercive := fun t ht x w => hUpper t ht x w }
+      coercive := fun t ht x w => hUpper t ht x w },
+    ⟨fun t ht => s.odd_velocity t (hsub ht), hoR⟩⟩
 
 end
 

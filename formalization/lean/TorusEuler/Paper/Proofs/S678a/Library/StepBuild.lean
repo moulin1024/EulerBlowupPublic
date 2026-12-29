@@ -44,7 +44,8 @@ theorem exists_step_of_section5
     (hTail : TailBounds ψ Ct)
     (hParent : ∀ {m : ℕ} {act T : ℝ} (s : InductiveEulerStage P m act), 0 < T →
       T ≤ P.slab m act → T ≤ 1 →
-      S5.Parent T s.velocity s.flow s.pressure (P.frequency m ^ 9) (P.frequency (m + 1)))
+      S5.Parent T s.velocity s.flow s.pressure (P.frequency m ^ 9) (P.frequency (m + 1)) ∧
+        S5.OddParent T s.velocity s.pressure)
     (ha : 3 ≤ a) (hLarge : Real.exp 4 ≤ P.frequency 0) (hConst : 18 * Real.exp 3 ≤ P.strengthConstant)
     (hC11 : C11 ≤ Cc)
     (hNum : StepNumbers P (n + 1) Γ K58 Cc K11 Ct Cparent Cstep Cmean)
@@ -73,7 +74,7 @@ theorem exists_step_of_section5
   have ht₀T : tip.nextActivation < P.slab (n + 1 + 1) tip.nextActivation := by
     change tip.nextActivation < tip.nextActivation + 2 * inductionHalfLength P.frequency (n + 1)
     linarith only [(hLife.step (n + 1)).1]
-  have hpar := hParent tip.parent hT hTold hT₁
+  obtain ⟨hpar, hsym⟩ := hParent tip.parent hT hTold hT₁
   have hsub : Icc 0 (P.slab (n + 1 + 1) tip.nextActivation) ⊆ Icc 0 (P.slab (n + 1) tip.activation) :=
     Icc_subset_Icc_right hTold
   have hX : IsLabelFlowOn tip.parent.velocity tip.parent.flow (Icc 0 (P.slab (n + 1 + 1) tip.nextActivation)) :=
@@ -120,7 +121,7 @@ theorem exists_step_of_section5
   have ho : S5.Origin (P.slab (n + 1 + 1) tip.nextActivation) tip.parent.velocity tip.parent.flow
       (tip.laterCarrier d) (P.frequency (n + 1) ^ 9) (P.frequency (n + 1 + 1)) tip.nextActivation
       d.crossing.amplitude :=
-    Bridge.origin_of_centerWaveOn hpar hl d.center (fun t ht => hTr ht) hnorm
+    Bridge.origin_of_centerWaveOn hpar hsym hl d.center (fun t ht => hTr ht) hnorm
   obtain ⟨dg, -⟩ := Bridge.exists_truncatedHierarchyParent hT hpar hk
   have hrate : 0 < w.physical.rate := w.physical.rate_pos
   let χ : PaperWaveCutoff tip.nextActivation (P.slab (n + 1 + 1) tip.nextActivation) :=
@@ -138,7 +139,7 @@ theorem exists_step_of_section5
   have hRVn := hNum.residual _ hdS
   -- the child
   obtain ⟨s, child, hv, hp, hosc, hcorr, happ, htr, hT1, hT2, hT3, h550⟩ :=
-    exists_child_of_section5 (parent := tip.parent) h58 h59 h510 h511 hTail hT dg χ hpar hl ho
+    exists_child_of_section5 (parent := tip.parent) h58 h59 h510 h511 hTail hT dg χ hpar hsym hl ho
       hamp hu ha hInitial hTold hNum.flow_small hRVn hNum.ct_nonneg hNum.ct_le hC11 hNum.cc_nonneg
       hNum.k11_le hNum.large hJets hNum.jets_le hNum.parent_nonneg hNum.osc_le hNum.step0
       hNum.stepΓ hNum.step32 hNum.mean_le hNum.mean_mu

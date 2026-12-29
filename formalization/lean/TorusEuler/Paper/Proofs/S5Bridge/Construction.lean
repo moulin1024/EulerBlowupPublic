@@ -52,6 +52,7 @@ theorem centerWaveOn_congr_covector {M : ℝ → Vec3 →L[ℝ] Vec3} {κ κ' : 
 `κ_t = -∇U(t,0)^T κ` transports to `κ` along the origin: `κ(t,0) = κ(t)` on `[t₀,T]`
 (and `k_* ≠ 0` when `κ(t₀) ≠ 0`). -/
 theorem waveVector_origin_eq_of_covector (hT : 0 < T) (hP : S5.Parent T U X pU D lam)
+    (hodd : S5.OddParent T U pU)
     (ht₀ : t₀ ∈ Icc 0 T) {κ : ℝ → Vec3}
     (hκ : ∀ t ∈ Icc t₀ T, HasDerivWithinAt κ (-((fderiv ℝ (U t) (0 : Vec3)).adjoint (κ t)))
       (Icc t₀ T) t) :
@@ -59,10 +60,10 @@ theorem waveVector_origin_eq_of_covector (hT : 0 < T) (hP : S5.Parent T U X pU D
       ∀ t ∈ Icc t₀ T,
         S5.waveVector X ((fderiv ℝ (X 0 t₀) (0 : Vec3)).adjoint (κ t₀)) t 0 = κ t) := by
   obtain ⟨hne, heq⟩ := hP.flow.center_coframe_covector_eq hT (hP.velocity_smooth.of_le (by simp))
-    hP.velocity_periodic hP.velocity_odd ht₀ hκ
+    hP.velocity_periodic hodd.velocity_odd ht₀ hκ
   refine ⟨hne, fun t ht => ?_⟩
   have h := heq t ht
-  have h0 : X 0 t 0 = 0 := Parent.flow_origin hT hP (Icc_subset_Icc_left ht₀.1 ht)
+  have h0 : X 0 t 0 = 0 := Parent.flow_origin hT hP hodd (Icc_subset_Icc_left ht₀.1 ht)
   unfold S5.waveVector labelWaveVector
   rw [h0]
   exact h
@@ -74,14 +75,15 @@ theorem launch_of_carrier (ht₀ : 0 ≤ t₀) (htT : t₀ < T) (hk : k ≠ 0)
 
 /-- `S5.Origin` from the library central data at the parent gradient `∇U(t,0)`, for a
 central covector equal to `κ(t,0)` on `[t₀,T]`, and the normalization `γ ≤ 1`. -/
-theorem origin_of_centerWaveOn (hP : S5.Parent T U X pU D lam) (hL : S5.Launch T X k lam t₀)
+theorem origin_of_centerWaveOn (hP : S5.Parent T U X pU D lam)
+    (hodd : S5.OddParent T U pU) (hL : S5.Launch T X k lam t₀)
     {κ : ℝ → Vec3}
     (hc : CenterWaveOn (fun t => fderiv ℝ (U t) 0) κ center t₀ T D)
     (hκ : ∀ t ∈ Icc t₀ T, S5.waveVector X k t 0 = κ t)
     (hnorm : ∀ t ∈ Icc t₀ T, lam ^ (3 / 4 : ℝ) * ‖center t‖ ≤ 1) :
     S5.Origin T U X k D lam t₀ center :=
   ⟨((centerWaveOn_congr_covector hc fun _ ht => hκ _ ht).congr_gradient fun _ ht =>
-    (Parent.strainField_origin (Launch.end_pos hL) hP (Launch.active_subset hL ht)).symm), hnorm⟩
+    (Parent.strainField_origin (Launch.end_pos hL) hP hodd (Launch.active_subset hL ht)).symm), hnorm⟩
 
 end
 

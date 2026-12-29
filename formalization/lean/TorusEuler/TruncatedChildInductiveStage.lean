@@ -22,7 +22,8 @@ def ofTruncatedChildStage {P : InductiveEulerParameters} {n : ℕ} {activation T
     (hR : ∀ t ∈ Icc 0 T, ∀ x, ‖s.residual t x‖ ≤ P.frequency (n + 1) ^ (-3 : ℝ))
     (hP : ∀ t ∈ Icc 0 T, ∀ x v : Vec3,
       ⟪v, fderiv ℝ (gradient (s.pressure t)) x v⟫_ℝ ≤
-        (∑ i ∈ Finset.range n, (P.frequency i)⁻¹) * ‖v‖ ^ 2) :
+        (∑ i ∈ Finset.range n, (P.frequency i)⁻¹) * ‖v‖ ^ 2)
+    (hVodd : ∀ t ∈ Icc 0 T, Function.Odd (V t)) :
     InductiveEulerStage P n activation := by
   subst T
   subst Λ
@@ -31,7 +32,7 @@ def ofTruncatedChildStage {P : InductiveEulerParameters} {n : ℕ} {activation T
     pressure := s.pressure
     flow := Y
     smooth_velocity := s.smooth_velocity
-    odd_velocity := s.odd_velocity
+    odd_velocity := s.odd_velocity hVodd
     divergence_free := s.divergence_free
     velocity_band := s.velocity_band
     velocity_bound := hU
@@ -59,8 +60,9 @@ def ofTruncatedChildStage {P : InductiveEulerParameters} {n : ℕ} {activation T
     (hR : ∀ t ∈ Icc 0 T, ∀ x, ‖s.residual t x‖ ≤ P.frequency (n + 1) ^ (-3 : ℝ))
     (hP : ∀ t ∈ Icc 0 T, ∀ x v : Vec3,
       ⟪v, fderiv ℝ (gradient (s.pressure t)) x v⟫_ℝ ≤
-        (∑ i ∈ Finset.range n, (P.frequency i)⁻¹) * ‖v‖ ^ 2) :
-    (ofTruncatedChildStage s hSlab hRadius hU hFlow hR hP).velocity = s.velocity := by
+        (∑ i ∈ Finset.range n, (P.frequency i)⁻¹) * ‖v‖ ^ 2)
+    (hVodd : ∀ t ∈ Icc 0 T, Function.Odd (V t)) :
+    (ofTruncatedChildStage s hSlab hRadius hU hFlow hR hP hVodd).velocity = s.velocity := by
   subst T
   subst Λ
   rfl
@@ -74,8 +76,9 @@ def ofTruncatedChildStage {P : InductiveEulerParameters} {n : ℕ} {activation T
     (hR : ∀ t ∈ Icc 0 T, ∀ x, ‖s.residual t x‖ ≤ P.frequency (n + 1) ^ (-3 : ℝ))
     (hP : ∀ t ∈ Icc 0 T, ∀ x v : Vec3,
       ⟪v, fderiv ℝ (gradient (s.pressure t)) x v⟫_ℝ ≤
-        (∑ i ∈ Finset.range n, (P.frequency i)⁻¹) * ‖v‖ ^ 2) :
-    (ofTruncatedChildStage s hSlab hRadius hU hFlow hR hP).pressure = s.pressure := by
+        (∑ i ∈ Finset.range n, (P.frequency i)⁻¹) * ‖v‖ ^ 2)
+    (hVodd : ∀ t ∈ Icc 0 T, Function.Odd (V t)) :
+    (ofTruncatedChildStage s hSlab hRadius hU hFlow hR hP hVodd).pressure = s.pressure := by
   subst T
   subst Λ
   rfl

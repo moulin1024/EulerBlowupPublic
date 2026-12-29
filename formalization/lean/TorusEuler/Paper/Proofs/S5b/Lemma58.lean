@@ -34,7 +34,7 @@ odd since `X(t,·)` is odd. -/
 theorem oddExpansions_of (h5_4 : Statement.proposition_5_4) : OddExpansions := by
   obtain ⟨a₄, h4⟩ := h5_4
   refine ⟨max a₄ 3, fun a ha => ?_⟩
-  intro T hT U X pU k D lam t₀ center d χ hP hL hO amp hamp P hP2 R S u hu t ht
+  intro T hT U X pU k D lam t₀ center d χ hP hL hO amp hamp P hP2 R S u hu hsym t ht
   have ha4 : a₄ ≤ a := le_of_max_le_left ha
   have ha3 : 3 ≤ a := le_of_max_le_right ha
   have hℓ : 0 < S5.radius D a := Bridge.radius_pos hP a
@@ -42,7 +42,7 @@ theorem oddExpansions_of (h5_4 : Statement.proposition_5_4) : OddExpansions := b
   have hh : 0 < S5.width lam := Bridge.width_pos hP
   have hh₁ : S5.width lam ≤ 1 := Bridge.width_le_one hP
   -- the reflected family is an expansion with the same data
-  have hu' := isExpansion_reflFamily hP hL hamp hℓ hfit hh hh₁ hu
+  have hu' := isExpansion_reflFamily hP hsym hL hamp hℓ hfit hh hh₁ hu
   -- uniqueness clause of Proposition 5.4
   obtain ⟨-, h4r⟩ := h4 a ha4 hT d χ hP hL hO
   obtain ⟨-, huniq, -⟩ := h4r amp hamp P hP2
@@ -63,7 +63,7 @@ theorem oddExpansions_of (h5_4 : Statement.proposition_5_4) : OddExpansions := b
   have hpar := parity_of_odd hrefl
   intro x
   rw [inverseParentGraphRead_reflection hT hP.flow hP.velocity_smooth hP.velocity_periodic
-    hP.velocity_odd _ hpar ht x, neg_one_smul]
+    hsym.velocity_odd _ hpar ht x, neg_one_smul]
 
 end S5b
 

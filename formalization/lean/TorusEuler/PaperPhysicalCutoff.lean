@@ -166,7 +166,7 @@ theorem paperProposition511_physicalCutoff {ψ : Vec3 → ℝ}
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro t ht
     obtain ⟨r, _, hr, hband, _, _⟩ := s.residual_projectedData hT (zero_le_one.trans hΛ) ht
-    exact ⟨s.odd_residual hT (zero_le_one.trans hΛ) ht, s.divergence_free_residual hT ht, r, hr, hband⟩
+    exact ⟨s.odd_residual hVodd hT (zero_le_one.trans hΛ) ht, s.divergence_free_residual hT ht, r, hr, hband⟩
   · refine ciSup_le fun t : Slab(T) => (hb.tail_two t t.property).trans ?_
     exact (mul_le_mul_of_nonneg_left (hεpoint t t.property) hK).trans (by nlinarith only [mul_nonneg hK hεnonneg])
   · rw [← hDouble]

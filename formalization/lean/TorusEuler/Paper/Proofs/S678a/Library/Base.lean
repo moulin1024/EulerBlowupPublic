@@ -104,7 +104,8 @@ theorem exists_base_of_section5 {P : InductiveEulerParameters} (hLife : P.Lifeti
     (hTail : TailBounds ψ Ct)
     (hParent : ∀ {m : ℕ} {act T : ℝ} (s : InductiveEulerStage P m act), 0 < T →
       T ≤ P.slab m act → T ≤ 1 →
-      S5.Parent T s.velocity s.flow s.pressure (P.frequency m ^ 9) (P.frequency (m + 1)))
+      S5.Parent T s.velocity s.flow s.pressure (P.frequency m ^ 9) (P.frequency (m + 1)) ∧
+        S5.OddParent T s.velocity s.pressure)
     (hJets : ∀ {m : ℕ} {act : ℝ} (s : InductiveEulerStage P m act), 1 ≤ P.frequency m → ∀ N : ℕ,
       ∀ t ∈ Icc 0 (P.slab m act),
         PhaseJetBound (N + 1) (Cj N * P.frequency m ^ (5 * (N + 1) + 1)) (s.velocity t))
@@ -151,14 +152,15 @@ theorem exists_base_of_section5 {P : InductiveEulerParameters} (hLife : P.Lifeti
   obtain ⟨⟨w⟩, hall⟩ := h6_1 (couplingRatioOfGain (4 * Real.log (P.frequency 3))) (P.slab 1 0)
     (P.frequency 1) hTiltPos (abs_le.mp hTilt).2 hf1 hT hSmall
   have hc := hall w
-  have hpar := hParent parent hT (by rw [P.slab_zero]; exact hT₁) hT₁
+  obtain ⟨hpar, hsym⟩ := hParent parent hT (by rw [P.slab_zero]; exact hT₁) hT₁
   have ht₀ : (0 : ℝ) ∈ Icc 0 (P.slab 1 0) := ⟨le_rfl, hT.le⟩
   have hκ : ∀ t ∈ Icc 0 (P.slab 1 0), HasDerivWithinAt w.covector
       (-((fderiv ℝ (parent.velocity t) (0 : Vec3)).adjoint (w.covector t))) (Icc 0 (P.slab 1 0)) t := by
     intro t ht
     have := w.covector_equation t ht
     simpa only [hPv, stationaryShearGradient_origin] using this
-  obtain ⟨hkne, hkv⟩ := Bridge.waveVector_origin_eq_of_covector (X := parent.flow) hT hpar ht₀ hκ
+  obtain ⟨hkne, hkv⟩ := Bridge.waveVector_origin_eq_of_covector (X := parent.flow) hT hpar hsym
+    ht₀ hκ
   have hk : (fderiv ℝ (parent.flow 0 0) (0 : Vec3)).adjoint (w.covector 0) ≠ 0 :=
     hkne (w.transverse 0 ht₀).1
   have hl : S5.Launch (P.slab 1 0) parent.flow ((fderiv ℝ (parent.flow 0 0) (0 : Vec3)).adjoint (w.covector 0))
@@ -187,7 +189,7 @@ theorem exists_base_of_section5 {P : InductiveEulerParameters} (hLife : P.Lifeti
   have ho : S5.Origin (P.slab 1 0) parent.velocity parent.flow
       ((fderiv ℝ (parent.flow 0 0) (0 : Vec3)).adjoint (w.covector 0)) (P.frequency 0 ^ 9)
       (P.frequency 1) 0 w.amplitude :=
-    Bridge.origin_of_centerWaveOn hpar hl hcwU (fun t ht => hkv t ht) hnorm
+    Bridge.origin_of_centerWaveOn hpar hsym hl hcwU (fun t ht => hkv t ht) hnorm
   obtain ⟨dg, -⟩ := Bridge.exists_truncatedHierarchyParent hT hpar hk
   let χ : PaperWaveCutoff 0 (P.slab 1 0) := PaperWaveCutoff.first (P.slab 1 0)
   obtain ⟨hμ2, -, hDepth⟩ := physicalWave_schedule (P := P) (n := 0) hInitial
@@ -207,7 +209,7 @@ theorem exists_base_of_section5 {P : InductiveEulerParameters} (hLife : P.Lifeti
     have h2 : 0 ≤ P.frequency 2 := by linarith [hMono (Nat.zero_le 2)]
     positivity)
   obtain ⟨s, child, hv, hp, hosc, hcorr, happ, htr, hT1, hT2, hT3, h550⟩ :=
-    exists_child_of_section5 (parent := parent) h58 h59 h510 h511 hTail hT dg χ hpar hl ho
+    exists_child_of_section5 (parent := parent) h58 h59 h510 h511 hTail hT dg χ hpar hsym hl ho
       hamp hu ha hInitial (by rw [P.slab_zero]; exact hT₁) hNum.flow_small hRVn hNum.ct_nonneg
       hNum.ct_le hC11 hNum.cc_nonneg hNum.k11_le hNum.large
       (fun t ht => hJets parent (by linarith) _ t ⟨ht.1, ht.2.trans hT₁⟩) hNum.jets_le

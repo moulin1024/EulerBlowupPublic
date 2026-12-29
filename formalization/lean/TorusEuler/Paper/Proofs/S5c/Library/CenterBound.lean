@@ -49,7 +49,7 @@ def CentralReturnClaim : Prop :=
         let Y : Velocity := fun t => X t 0
         let V : Velocity := U + graphRead Y (S5.expansion u P)
         ∀ t ∈ Icc t₀ T,
-          ‖fderiv ℝ (V t) 0 - fderiv ℝ (U t) 0 -
+          ‖fderiv ℝ (V t) (X 0 t 0) - fderiv ℝ (U t) (X 0 t 0) -
               χ.value t • rankOne ℝ (center t) (S5.waveVector X k t 0)‖ ≤
             lam ^ (-1 / 3 : ℝ)
 
@@ -130,9 +130,9 @@ theorem centralReturnClaim (h3_1 : Statement.lemma_3_1) (h5_4 : Statement.propos
   let G : HierarchyTwistedProfile T k Vec3 :=
     (∑ p ∈ Finset.Icc 2 P, u.V p) + ∑ p ∈ Finset.Icc 1 P, S5.Cd u (p + 1)
   let Bs : HierarchyTwistedProfile T k Vec3 := ∑ p ∈ Finset.Icc 2 P, u.B p
-  have hEq : fderiv ℝ (V t) 0 - fderiv ℝ (U t) 0 -
+  have hEq : fderiv ℝ (V t) (X 0 t 0) - fderiv ℝ (U t) (X 0 t 0) -
       χ.value t • rankOne ℝ (center t) (S5.waveVector X k t 0) =
-        fderiv ℝ (graphRead Y G t) 0 + fderiv ℝ (graphRead Y Bs t) 0 :=
+        fderiv ℝ (graphRead Y G t) (X 0 t 0) + fderiv ℝ (graphRead Y Bs t) (X 0 t 0) :=
     centralReturn_eq d hP hamp hst hℓ hF0 hF' (by omega) hu ht
   have hGin : G ∈ inactiveVP T k Vec3 t₀ (S5.radius D a) := by
     refine Submodule.add_mem _ (Submodule.sum_mem _ fun p hp => ?_)
@@ -159,8 +159,8 @@ theorem centralReturnClaim (h3_1 : Statement.lemma_3_1) (h5_4 : Statement.propos
   have hGw := (h7G.1 1 t ht).1
   have hBw := ((h7B.2.2 hBphase).2 1 t htI).1
   simp only [pow_one, mul_one] at hGw hBw
-  have hGd := norm_fderiv_graph_le_words hT hP G htI 0
-  have hBd := norm_fderiv_graph_le_words hT hP Bs htI 0
+  have hGd := norm_fderiv_graph_le_words hT hP G htI (X 0 t 0)
+  have hBd := norm_fderiv_graph_le_words hT hP Bs htI (X 0 t 0)
   -- the norms from Theorem 5.6
   let wn := fun (f : HierarchyTwistedProfile T k Vec3) =>
     S5.wNorm (S5.radius D a) (S5.width lam) t₀ (S5.weight lam center) 1 f
@@ -221,7 +221,7 @@ theorem centralReturnClaim (h3_1 : Statement.lemma_3_1) (h5_4 : Statement.propos
   have hl32 : 0 ≤ lam ^ (3 / 2 : ℝ) := Real.rpow_nonneg hlam0.le _
   have hDC7 : 0 ≤ D ^ C7 := pow_nonneg hD0 _
   have hDsplit : D ^ (C6 + C7) = D ^ C6 * D ^ C7 := pow_add D C6 C7
-  have hG' : ‖fderiv ℝ (graphRead Y G t) 0‖ ≤ |K7 1| * A6 P * D ^ (C6 + C7) * lam ^ (-5 / 12 : ℝ) := by
+  have hG' : ‖fderiv ℝ (graphRead Y G t) (X 0 t 0)‖ ≤ |K7 1| * A6 P * D ^ (C6 + C7) * lam ^ (-5 / 12 : ℝ) := by
     have hw0 := hwn G
     have h1 : K7 1 * (D ^ C7 * lam ^ (3 / 2 : ℝ)) * S5.weight lam center t * wn G ≤
         |K7 1| * (D ^ C7 * lam ^ (3 / 2 : ℝ)) * wn G := by
@@ -237,7 +237,7 @@ theorem centralReturnClaim (h3_1 : Statement.lemma_3_1) (h5_4 : Statement.propos
       rw [hDsplit, ← hl512]
       ring
     exact hGd.trans (hGw.trans (h1.trans (h2.trans h3.le)))
-  have hB' : ‖fderiv ℝ (graphRead Y Bs t) 0‖ ≤ |K7 1| * |KP6 1 P| * D ^ (C6 + C7) * lam ^ (-5 / 12 : ℝ) := by
+  have hB' : ‖fderiv ℝ (graphRead Y Bs t) (X 0 t 0)‖ ≤ |K7 1| * |KP6 1 P| * D ^ (C6 + C7) * lam ^ (-5 / 12 : ℝ) := by
     have hu0 := Bridge.uNorm_nonneg (S5.radius D a) (S5.width lam) 1 hT Bs
     have h1 : K7 1 * D ^ C7 * S5.uNorm (S5.radius D a) (S5.width lam) 1 Bs ≤
         |K7 1| * D ^ C7 * (|KP6 1 P| * D ^ C6 * lam ^ (-5 / 2 : ℝ)) :=
@@ -258,8 +258,8 @@ theorem centralReturnClaim (h3_1 : Statement.lemma_3_1) (h5_4 : Statement.propos
   have hl3 : 0 ≤ lam ^ (-1 / 3 : ℝ) := Real.rpow_nonneg hlam0.le _
   have hcΓ : cP P ≤ Γ P := le_trans (le_add_of_nonneg_left zero_le_one) (hΓ P)
   rw [hEq]
-  calc ‖fderiv ℝ (graphRead Y G t) 0 + fderiv ℝ (graphRead Y Bs t) 0‖
-      ≤ ‖fderiv ℝ (graphRead Y G t) 0‖ + ‖fderiv ℝ (graphRead Y Bs t) 0‖ := norm_add_le _ _
+  calc ‖fderiv ℝ (graphRead Y G t) (X 0 t 0) + fderiv ℝ (graphRead Y Bs t) (X 0 t 0)‖
+      ≤ ‖fderiv ℝ (graphRead Y G t) (X 0 t 0)‖ + ‖fderiv ℝ (graphRead Y Bs t) (X 0 t 0)‖ := norm_add_le _ _
     _ ≤ cP P * D ^ (C6 + C7) * lam ^ (-5 / 12 : ℝ) := by
         have : cP P * D ^ (C6 + C7) * lam ^ (-5 / 12 : ℝ) =
             |K7 1| * A6 P * D ^ (C6 + C7) * lam ^ (-5 / 12 : ℝ) +
